@@ -8,14 +8,15 @@ if (!connectionString) {
     console.warn('WARNING: DATABASE_URL not set in .env');
 }
 
-const adapter = new PrismaPg({ connectionString });
 
 const logOptions = process.env.NODE_ENV === 'development'
     ? ['query', 'error', 'warn']
     : ['error'];
 
-let prisma;
+const adapter = new PrismaPg({ connectionString });
 
+
+let prisma;
 if (process.env.NODE_ENV === 'production') {
     prisma = new PrismaClient({ adapter, log: logOptions });
 } else {
@@ -25,6 +26,8 @@ if (process.env.NODE_ENV === 'production') {
     }
     prisma = globalThis.__prisma;
 }
+
+
 
 const connectDB = async () => {
     try {

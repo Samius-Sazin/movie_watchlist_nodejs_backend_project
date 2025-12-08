@@ -8,6 +8,30 @@
 - [`neon`](https://console.neon.tech/app/projects/winter-recipe-46034967/branches/br-soft-meadow-a1l9ksi4/tables) for `postgres` db.
 - [`Prisma`](https://www.prisma.io/) as ORM
 
+# ALL PACKAGES
+
+- Basic Packages
+
+```bash
+npm init -y
+npm i express
+npm i nodemon --save-dev
+npm i dotenv
+npm i bcryptjs
+npm i jsonwebtoken
+npm install zod
+```
+
+- Prisma
+
+```bash
+npm install @prisma/adapter-pg@7.0.0
+npm install @prisma/client@^7.0.0
+npm install @prisma/config@7.0.0
+npm install pg@^8.16.3
+npm install prisma@7.0.0 --save-dev
+```
+
 ## Notes
 
 - `Ctrl + Shift + V` to preview the output of readme file
@@ -17,7 +41,7 @@
   ex. nodemon, test tunners<br>
 - ORM(Object-Relational Mapping) - Facilitates the interaction between object-oriented programming languages and relational databases
 
-## Basic Setup
+# Basic Setup
 
 - Initialize the project:
 
@@ -70,10 +94,6 @@
 - install nodemon (Auto restart the server whenever any changes happens in project)
 
   ```bash
-  npm i nodemon
-  ```
-
-  ```bash
   npm i nodemon --save-dev
   ```
 
@@ -115,6 +135,14 @@
 
   ```js
   const value = process.env.ENV_VARIABLE_NAME;
+  ```
+
+- Handle JSON data, add this in `server.js`
+
+  ```js
+  // Body parsing middlewares (to parse the json data)
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: true }));
   ```
 
 # File Structure & Project Setup
@@ -270,8 +298,193 @@
 
 ## 3. Start Building API's
 
-### 1. Start with Authentication
+##### Status Codes
 
-- create route. `src/routes/authRoutes.js`
-- create controller. `src/controllers/authController.js`
-- create middleware. `src/middlewares/authMidddleware.js`
+- Success - 200
+  - Create something - 201
+  - Get something - 200
+- Client side error - 400
+  - Bad request - 400
+  - Unauthorized - 401
+  - Forbidden - 403
+  - Not found item in DB - 404
+- Server side error - 500
+
+### i. Start with Authentication
+
+- Routes
+  - Register
+  - Login
+  - Logout
+- Implemented Functionalities
+  - JWT
+  - Cookies
+
+#### And do the same for other endpoints
+
+- Set up `/auth` route in `server.js`
+- create route. `src/routes/authRoutes.js` and call from `server.js`
+- create controller. `src/controllers/authController.js` and call from `route`
+- install [`bcryptjs`](https://www.npmjs.com/package/bcryptjs) for hash password
+
+  ````bash
+  npm i bcryptjs
+  jsonwebtoke
+  ```js
+  //first import the package
+  import bcrypt from "bcryptjs";
+
+  // hash the user password
+  const salt = await bcrypt.genSalt(10);
+  const hashedPassword = await bcrypt.hash(password, salt);
+  ````
+
+#### For login we need to use [`JWT`](https://www.npmjs.com/package/jsonwebtoken) to varify credentials
+
+- install [`jsonwebtoken`](https://www.npmjs.com/package/jsonwebtoken)
+
+  ```bash
+  npm i jsonwebtoken
+  ```
+
+- create `utils/generateToken.js` file
+
+  ```js
+  import jwt from "jsonwebtoken";
+
+  export const generateToken = (userId, res) => {
+    const payload = { id: userId };
+    const token = jwt.sign(payload, process.env.JWT_SECRET, {
+      expiresIn: process.env.JWT_EXPIRES_IN,
+    });
+
+    // store the token in user browser cookie
+    res.cookie("token", token, {
+      httpOnly: true, // to prevent XSS attacks
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict", // to prevent CSRF attacks
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    });
+
+    return token;
+  };
+  ```
+
+- How and from where to use the token
+
+  ```js
+  // Form login/signup funtions call the generate token
+  const token = generateToken(user.id, res);
+
+  // Remove token, call from logout funciton
+  ```
+
+- Use this command to create the JWT Secret
+
+  ```bash
+  [Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))
+  ```
+
+- Set the token to user's Browser cookies
+
+### ii. Implement watchlist Item
+
+- Routes
+  - Add watchlist
+  - Delete watchlist
+  - update watchlist
+  - update watchList
+- Implemented Functionalities
+  - Middlewares
+    - Auth Middleware
+    - Validator middleware(ZOD)
+  - Validator (ZOD)
+
+#### Auth Midddleware setup in a middleware file inside the `authMiddleware` function
+
+- Get, Validate token from headers/cookies
+
+  ```js
+  let token;
+
+  if (
+    req.headers.authorization &&
+    req.headers.authorization.startsWith("Bearer")
+  ) {
+    token = req.headers.authorization.split(" ")[1];
+  } else if (req.cookies?.jwt) {
+    token = req.cookies.jwt;
+  }
+
+  if (!token) {
+    return res.status(401).json({ message: "Not authorized, no token" });
+  }
+  ```
+
+- Decode the token and extranct the id from it
+  ```js
+  const decoded = jwt.verify(token, process.env.JWT_SECRET);
+  const userId = decoded.id;
+  ```
+
+### iii. Valiadtor using [`ZOD`](https://zod.dev/basics)
+
+- Validator is required for those routes that use the `req.body`
+- So in this project the `add` and `update` required `validatior`
+
+- install [`ZOD`](https://zod.dev/basics) package
+
+  ```bash
+  npm install zod
+  ```
+
+#### Steps
+
+- [`Define schema`](https://zod.dev/basics?id=defining-a-schema) in `validators/watchlistValidators.js`
+
+  ```js
+  import { z } from "zod";
+
+  const addToWatchlistSchema = z.object({
+    movieId: z.string().uuid(),
+    rating: z.coerce
+      .number()
+      .int("Rating must be an integer")
+      .min(0, "Rating must be at least 0")
+      .max(10, "Rating must be at most 10")
+      .optional(),
+  });
+
+  export { addToWatchlistSchema };
+  ```
+
+- [`Parsing Data`](https://zod.dev/basics?id=parsing-data) and [`Handling Errors`](https://zod.dev/error-formatting#zflattenerror) in `middlewares/validateRequestMiddleware.js`
+
+  ```js
+  // if the req.body data is valid then pass to next middleware/controller
+  // else respond with 400 status and error message
+  export const validateRequest = (schema) => {
+    return (req, res, next) => {
+      const result = schema.safeParse(req.body);
+
+      if (!result.success) {
+        const errorMessages = result.error.issues.map((err) => err.message);
+        const errors = errorMessages.join(" & ");
+        return res.status(400).json({ message: errors });
+      }
+
+      next();
+    };
+  };
+  ```
+
+- Use the validator middleware in routes
+
+  ```js
+  // import them
+  import { validateRequest } from "../middlewares/validateRequestMiddleware.js";
+  import { addToWatchlistSchema } from "../validators/watchlistValidator.js";
+
+  // use them
+  router.post("/", validateRequest(addToWatchlistSchema), addToWatchlist);
+  ```

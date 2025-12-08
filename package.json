@@ -5,7 +5,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon src/server.js",
-    "prisma": "npx --no-install prisma"
+    "seed:movies": "node prisma/seed.js"
   },
   "keywords": [],
   "author": "",
@@ -16,9 +16,12 @@
     "@prisma/adapter-pg": "7.0.0",
     "@prisma/client": "^7.0.0",
     "@prisma/config": "7.0.0",
+    "bcryptjs": "^3.0.3",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
-    "pg": "^8.16.3"
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.16.3",
+    "zod": "^4.1.13"
   },
   "devDependencies": {
     "nodemon": "^3.1.11",
