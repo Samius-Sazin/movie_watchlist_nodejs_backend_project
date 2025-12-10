@@ -327,9 +327,10 @@ npm install prisma@7.0.0 --save-dev
 - create controller. `src/controllers/authController.js` and call from `route`
 - install [`bcryptjs`](https://www.npmjs.com/package/bcryptjs) for hash password
 
-  ````bash
+  ```bash
   npm i bcryptjs
-  jsonwebtoke
+  ```
+
   ```js
   //first import the package
   import bcrypt from "bcryptjs";
@@ -337,7 +338,7 @@ npm install prisma@7.0.0 --save-dev
   // hash the user password
   const salt = await bcrypt.genSalt(10);
   const hashedPassword = await bcrypt.hash(password, salt);
-  ````
+  ```
 
 #### For login we need to use [`JWT`](https://www.npmjs.com/package/jsonwebtoken) to varify credentials
 
