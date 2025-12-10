@@ -177,7 +177,7 @@ npm install prisma@7.0.0 --save-dev
 
 ## 2. Database Setup
 
-- We are using `PostgreSQL` as
+- We are using `PostgreSQL` as db
 - [`neon`](https://console.neon.tech/app/projects/winter-recipe-46034967/branches/br-soft-meadow-a1l9ksi4/tables) for DB
 - `prisma` for ORM
 
@@ -488,3 +488,23 @@ npm install prisma@7.0.0 --save-dev
   // use them
   router.post("/", validateRequest(addToWatchlistSchema), addToWatchlist);
   ```
+
+# Swagger Implementation Process
+
+- Install packages
+
+  ```bash
+  npm i swagger-ui-express
+  npm i swagger-jsdoc
+  ```
+
+- `Configure swagger`
+  src/config/swagger.js
+
+- Create Route Documentation Templates
+  For each route file, add `JSDoc comments above endpoints`
+
+- Create Swagger Instance File
+  src/config/swaggerInstance.js
+
+- Integrate Swagger into server.js

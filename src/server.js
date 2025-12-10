@@ -2,10 +2,13 @@ import express from 'express'
 import { config } from 'dotenv';
 import { connectDB, disconnectDB } from './config/db.js';
 
+// swagger imports
+import swaggerUi from 'swagger-ui-express';
+import swaggerSpec from './config/swaggerInstance.js';
+
 // Import Routes
 import authRoutes from './routes/authRoutes.js';
 import watchlistRoutes from './routes/watchlistRoutes.js';
-import movieRoutes from './routes/movieRoutes.js';
 
 
 
@@ -20,11 +23,24 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true })); // to support URL-encoded bodies
 
+// // Swagger UI setup
+// OpenAPI documentation
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+    swaggerOptions: {
+        persistAuthorization: true,
+        defaultModelsExpandDepth: 1
+    }
+}));
+
+// Health check endpoint
+app.get('/', (req, res) => {
+    res.json({ message: 'Movie Watchlist API is running', docsUrl: 'http://localhost:5001/api-docs' });
+});
+
 
 // API Routes
 app.use('/auth', authRoutes);
 app.use('/watchlist', watchlistRoutes);
-app.use('/movies', movieRoutes);
 
 
 const PORT = 5001;
