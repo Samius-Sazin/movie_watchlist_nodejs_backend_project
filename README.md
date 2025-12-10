@@ -378,15 +378,17 @@ npm install prisma@7.0.0 --save-dev
   const token = generateToken(user.id, res);
 
   // Remove token, call from logout funciton
+  res.cookie("jwt", "", {
+    expires: new Date(0),
+    httpOnly: true,
+  });
   ```
 
-- Use this command to create the JWT Secret
+- Command to create the JWT Secret
 
   ```bash
   [Convert]::ToBase64String((1..32 | ForEach-Object { Get-Random -Maximum 256 }))
   ```
-
-- Set the token to user's Browser cookies
 
 ### ii. Implement watchlist Item
 
@@ -399,9 +401,9 @@ npm install prisma@7.0.0 --save-dev
   - Middlewares
     - Auth Middleware
     - Validator middleware(ZOD)
-  - Validator (ZOD)
 
-#### Auth Midddleware setup in a middleware file inside the `authMiddleware` function
+#### Auth Midddleware setup
+- in a `authMiddleware` function
 
 - Get, Validate token from headers/cookies
 
